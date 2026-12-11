@@ -1,0 +1,96 @@
+--- a/server.lua
++++ b/server.lua
+@@ -185,8 +185,13 @@
+     cb({})
+ end)
+
+-QBCore.Functions.CreateCallback('qb-phone:server:GetCallState', function(_, cb, ContactData)
++local function horizonService(id)
++    return GetResourceState('horizon_reseau') ~= 'started' or exports['horizon_reseau']:HasService(id)
++end
++
++QBCore.Functions.CreateCallback('qb-phone:server:GetCallState', function(src, cb, ContactData)
+     local Target = QBCore.Functions.GetPlayerByPhone(ContactData.number)
++    if not horizonService(src) or (Target and not horizonService(Target.PlayerData.source)) then return cb(false, false) end
+     if Target ~= nil then
+         if Calls[Target.PlayerData.citizenid] ~= nil then
+             if Calls[Target.PlayerData.citizenid].inCall then
+@@ -775,10 +780,11 @@
+ end)
+
+ RegisterNetEvent('qb-phone:server:CallContact', function(TargetData, CallId, AnonymousCall)
++    if not horizonService(source) then return end
+     local src = source
+     local Ply = exports['qb-core']:GetPlayer(src)
+     local Target = QBCore.Functions.GetPlayerByPhone(TargetData.number)
+-    if Target ~= nil then
++    if Target ~= nil and horizonService(Target.PlayerData.source) then
+         TriggerClientEvent('qb-phone:client:GetCalled', Target.PlayerData.source, Ply.PlayerData.charinfo.phone, CallId, AnonymousCall)
+     end
+ end)
+@@ -905,12 +911,14 @@
+ end)
+
+ RegisterNetEvent('qb-phone:server:UpdateMessages', function(ChatMessages, ChatNumber, _)
++    if not horizonService(source) then return end
+     local src = source
+     local SenderData = exports['qb-core']:GetPlayer(src)
+     local query = '%' .. ChatNumber .. '%'
+     local Player = MySQL.query.await('SELECT * FROM players WHERE charinfo LIKE ?', { query })
+     if Player[1] ~= nil then
+         local TargetData = QBCore.Functions.GetPlayerByCitizenId(Player[1].citizenid)
++        if TargetData and not horizonService(TargetData.PlayerData.source) then return end
+         if TargetData ~= nil then
+             local Chat = MySQL.query.await('SELECT * FROM phone_messages WHERE citizenid = ? AND number = ?', { SenderData.PlayerData.citizenid, ChatNumber })
+             if Chat[1] ~= nil then
+--- a/client.lua
++++ b/client.lua
+@@ -320,9 +320,14 @@
+     end)
+ end
+
++local function horizonService()
++    return GetResourceState('horizon_reseau') ~= 'started' or exports['horizon_reseau']:HasService()
++end
++
+ local function OpenPhone()
++    if not horizonService() then return end
+     QBCore.Functions.TriggerCallback('qb-phone:server:HasPhone', function(HasPhone)
+-        if HasPhone then
++        if HasPhone and horizonService() then
+             PhoneData.PlayerData = QBCore.Functions.GetPlayerData()
+             SetNuiFocus(true, true)
+             SendNUIMessage({
+@@ -509,6 +514,12 @@
+ end
+
+ -- Command
++
++AddEventHandler('horizon_reseau:changed', function(ok)
++    if ok then return end
++    if PhoneData.CallData.InCall then CancelCall() end
++    if PhoneData.isOpen then SendNUIMessage({action = 'horizonClose'}) end
++end)
+
+ RegisterCommand('phone', function()
+     local PlayerData = QBCore.Functions.GetPlayerData()
+@@ -1284,6 +1295,7 @@
+ end)
+
+ RegisterNUICallback('SendMessage', function(data, cb)
++    if not horizonService() then return cb('error') end
+     local ChatMessage = data.ChatMessage
+     local ChatDate = data.ChatDate
+     local ChatNumber = data.ChatNumber
+--- a/html/js/app.js
++++ b/html/js/app.js
+@@ -548,6 +548,9 @@
+ $(document).ready(function(){
+     window.addEventListener('message', function(event) {
+         switch(event.data.action) {
++            case "horizonClose":
++                QB.Phone.Functions.Close();
++                break;
+             case "open":
+                 QB.Phone.Functions.Open(event.data);
+                 QB.Phone.Functions.SetupAppWarnings(event.data.AppData);
