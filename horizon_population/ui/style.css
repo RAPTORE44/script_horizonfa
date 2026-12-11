@@ -1,0 +1,14 @@
+body {margin:0;display:grid;place-items:center;height:100vh;font:15px system-ui;color:#edf6ff}
+form {background:#101b29f7;border:1px solid #354558;border-radius:16px;width:345px;padding:26px;box-shadow:0 12px 50px #0006}
+small {color:#58e6bf;letter-spacing:2px;font-weight:700;font-size:11px}
+h1 {margin:6px 0 22px}
+select,input[type=number],button {background:#233447;color:inherit;border:0;border-radius:8px;padding:12px;font:inherit}
+select,input[type=number] {display:block;width:100%;margin:8px 0 16px;box-sizing:border-box}
+fieldset {border:0;padding:0;margin:0}
+input {accent-color:#58e6bf}
+p {color:#adc0d6;font-size:13px}
+[role=alert] {color:#ffac98}
+footer {display:flex;gap:10px;margin-top:22px}
+button {flex:1;cursor:pointer}
+button:last-child {color:#08231e;background:#58e6bf;font-weight:700}
+button:hover {filter:brightness(1.2)}

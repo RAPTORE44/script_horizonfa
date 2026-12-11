@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Population GTA</title>
+<link rel="stylesheet" href="style.css">
+<form hidden>
+  <small>HORIZON FA &nbsp; / &nbsp; ADMINISTRATION</small>
+  <h1>Population GTA</h1>
+  <label>Supprimer les PNJ et véhicules ambiants
+    <select id="mode">
+      <option value="global">Sur toute la carte</option>
+      <option value="zone">Dans une zone</option>
+      <option value="off">Nulle part · GTA normal</option>
+    </select>
+  </label>
+  <fieldset>
+    <label>Rayon en mètres
+      <input type="number" id="radius" min="10" max="5000" required>
+    </label>
+    <label><input id="center" type="checkbox"> Centrer sur ma position</label>
+    <p id="position"></p>
+  </fieldset>
+  <p>Ce réglage s’applique à tous les joueurs.</p>
+  <p role="alert"></p>
+  <footer><button type="button">Annuler · Échap</button><button>Appliquer</button></footer>
+</form>
+<script src="menu.js"></script>
+</html>
